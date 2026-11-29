@@ -98,7 +98,7 @@ Before issuing a verdict, run
   exists.
 - After a fix, QA reruns failed and affected checks, including neighboring regressions.
   For unchanged behavior, use existing tests covering those paths. Report what ran, which results
-  were reused and why. Review verifies the finding, fix and their blast radius.
+  were reused and why. Review marks each returned finding addressed or not, and checks the fix and its blast radius.
 - In a squad run the lead names the gate tier: `light` (one owner, no change to a public contract, auth,
   data or migration, infrastructure or a dependency) closes on one combined verify pass with real
   commands; `standard`, the default, runs QA and Code Review together; `high` (auth or permissions, payment, data
@@ -126,6 +126,14 @@ Before issuing a verdict, run
   locally. Keep local verification, the tier and unassigned gates' normal workflow; report the assigned
   gate pending until its verdict covers that diff and relevant environment. Implementation ready is not
   task done while an assigned gate is pending.
+- Every build or gate report ends with `Failed or skipped:`, `Unverified:` and `Also changed:` lines, each
+  reading none when empty; a claim of done names the command, output or diff that shows it.
+- A gate brief carries the diff, acceptance, commands and evidence, never the sender's expected verdict, a
+  severity cap or a request to overlook a path within the agreed scope; a gate judges the artifacts, not the
+  implementer's report.
+- A weakened assertion, a skipped or deleted test, a raised timeout or a new suppression for behavior the
+  diff does not change is a warning for the user to decide: restore it, keep it with a stated reason, or
+  leave it open.
 
 ## Completion checklist
 

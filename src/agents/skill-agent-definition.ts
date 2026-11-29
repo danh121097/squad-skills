@@ -14,8 +14,6 @@
 
 import path from 'node:path';
 
-import { resolveRoleEffort, resolveRoleModel } from './role-defaults.ts';
-
 export interface SkillAgentDefinition {
   description: string;
   name: string;
@@ -53,8 +51,8 @@ export interface AgentBodyContext {
 }
 
 /**
- * What one agent file carries, already resolved for its role and tool from
- * the catalog defaults in `role-defaults.ts` and the caller's overrides.
+ * What one agent file carries, resolved for its role from the caller's
+ * overrides in `role-defaults.ts`; a field nobody named is omitted.
  */
 export interface AgentPreferences {
   effort?: string | null;
@@ -125,10 +123,8 @@ function renderPreferenceLines(preferences: AgentPreferences): string[] {
  */
 export function renderPluginAgentFile(definition: SkillAgentDefinition): string {
   return renderAgentBody(definition, {
-    frontmatter: renderPreferenceLines({
-      effort: resolveRoleEffort(definition.name),
-      model: resolveRoleModel(definition.name),
-    }),
+    // A plugin agent has no caller to name a model, so it follows the session.
+    frontmatter: [],
     instruction: `Load the \`${definition.name}\` skill bundled with this plugin and follow it for this task.`,
     origin: 'Regenerated from that file; edits here are overwritten.',
   });

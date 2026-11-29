@@ -18,7 +18,7 @@ import path from 'node:path';
 import type { CodexAgentEntry } from './codex-config-registration.ts';
 import { registerCodexAgents } from './codex-config-registration.ts';
 import type { AgentTool, RoleOverrides } from './role-defaults.ts';
-import { inheritPreference, resolveRoleEffort, resolveRoleModel } from './role-defaults.ts';
+import { resolveRoleEffort, resolveRoleModel } from './role-defaults.ts';
 import type { AgentPreferences } from './skill-agent-definition.ts';
 import {
   generatedMarker,
@@ -31,17 +31,17 @@ export type AgentScope = 'global' | 'project';
 
 export interface AgentInstallationRequest {
   agents: string[];
-  /** Overrides every role's default effort in each selected tool's agent file. */
+  /** The effort every selected agent file carries; none is written without it. */
   effort?: string | null;
   force: boolean;
-  /** Overrides every role's default model in each selected tool's agent file. */
+  /** The model every selected agent file carries; none is written without it. */
   model?: string | null;
   homeDirectory: string;
   packageRoot: string;
   projectRoot: string;
-  /** Overrides named roles' effort, over `effort` and the catalog default. */
+  /** Overrides named roles' effort, over `effort`. */
   roleEfforts?: Record<string, string>;
-  /** Overrides named roles' model, over `model` and the catalog default. */
+  /** Overrides named roles' model, over `model`. */
   roleModels?: Record<string, string>;
   scope: AgentScope;
   skills: string[];
@@ -90,13 +90,9 @@ export async function installAgentDefinitions(
     const target = resolveTarget(tool, request);
 
     await mkdir(target.agentsDirectory, { recursive: true });
-    // A project's agent files are committed and shared, so they carry no model
-    // or effort the caller did not name: a catalog model one teammate's plan
-    // cannot run would break the role for that teammate.
-    const projectDefault = request.scope === 'project' ? inheritPreference : undefined;
     const overrides: RoleOverrides = {
-      effort: request.effort ?? projectDefault,
-      model: request.model ?? projectDefault,
+      effort: request.effort,
+      model: request.model,
       roleEfforts: request.roleEfforts,
       roleModels: request.roleModels,
     };
@@ -124,8 +120,8 @@ export async function installAgentDefinitions(
       }
 
       const preferences: AgentPreferences = {
-        effort: resolveRoleEffort(definition.name, overrides, target.tool),
-        model: resolveRoleModel(definition.name, overrides, target.tool),
+        effort: resolveRoleEffort(definition.name, overrides),
+        model: resolveRoleModel(definition.name, overrides),
       };
 
       const skillReference =

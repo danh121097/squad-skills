@@ -106,58 +106,47 @@ Use `--no-agents` to install skills alone. A catalog installed through
 npx squad-skills agents --global
 ```
 
-Each globally installed Claude Code subagent file carries a model and a
-reasoning effort for its role. Every role runs on `opus` at `medium` effort,
-except `squads-team`, which runs at `high`. A project install writes neither
-field unless you name one; see [In a team repository](#in-a-team-repository).
-`--model` and `--effort`
-override them, with a bare value for every role or `<skill>=<value>` for one,
-and `inherit` drops the field for the runtime to resolve:
+The catalog ships no model and no effort. A generated subagent file —
+Claude Code's `~/.claude/agents/<name>.md` or Codex's `~/.codex/agents/<name>.toml` —
+carries a `model` or effort field only when you name one, so every role otherwise
+runs on whatever the session or the runtime resolves. `--model` and `--effort`
+set them, with a bare value for every role or `<skill>=<value>` for one, and
+`inherit` drops the field again:
 
 ```sh
 npx squad-skills agents --global --agent claude-code --model squad-qa=opus,squad-designer=inherit --effort squad-qa=high
+npx squad-skills agents --global --agent codex --effort squad-code-review=high
 ```
 
-Codex named agents carry their own `model` and `model_reasoning_effort` in
-`~/.codex/agents/<name>.toml`:
-
-| Roles                                                                                           | Model         | Effort   |
-| ----------------------------------------------------------------------------------------------- | ------------- | -------- |
-| `squads-team`, `squad-product`, `squad-fix`, `squad-code-review`                                | `gpt-6.1-sol` | `high`   |
-| `squad-backend`, `squad-designer`, `squad-devops`, `squad-frontend`, `squad-mobile`, `squad-qa` | `gpt-6.1-sol` | `medium` |
-
-These per-agent fields take precedence over `[agents]` defaults in `config.toml`.
-`--model`, `--effort` and named overrides work for Codex too; `inherit` omits a
-field, leaving Codex to resolve it from the spawn request, `[agents]` defaults
-or parent session. The CLI preserves those global defaults. See the
+Fields you set take precedence over Codex `[agents]` defaults in `config.toml`;
+an omitted field leaves Codex to resolve it from the spawn request, `[agents]`
+defaults or parent session. The CLI preserves those global defaults. See the
 [OpenAI subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 for runtime precedence and model access requirements.
-
-```sh
-npx squad-skills agents --global --agent codex
-npx squad-skills agents --global --agent codex --effort squad-qa=high
-```
 
 Every install regenerates these files, so pass the same flags again to keep an
 override. A bare model applies to every selected tool; use `--agent` to target
 model IDs to the intended runtime. Loading a skill in the current chat keeps
-that chat's model. Codex leads use the same role preferences for subagents and
-separate worker chats: each field takes your role-specific choice, then your
-overall choice, then the installed role file, or the bundled mapping when that
-file is absent. An omitted installed field or explicit `inherit` leaves that
-field to the chosen runtime. For a separate chat, the lead passes the resolved
-model and effort as `model` and `thinking` to `create_thread`; the chat does not
-load a named subagent's TOML automatically. A subagent whose fixed role settings
-conflict with your override uses a generic agent loaded with the same role skill.
+that chat's model. Leads resolve each worker field from your role-specific
+choice, then your overall choice, then the installed role file, then the tier
+guidance in the bundled `worker-models.md` of `squads-team` and `squad-fix`, and
+only then the runtime. The tiers pick by strength rather than by name and are an
+unmeasured starting rule: build roles follow the session, QA and Code Review take
+the builder's tier or stronger, a `high` gate tier takes the strongest you allow,
+and a unit back for a second repair raises effort in the same thread. A review
+run on the builder's own model or vendor is labelled as such. For
+a separate Codex chat, the lead passes the resolved model and effort as `model`
+and `thinking` to `create_thread`; the chat does not load a named subagent's
+TOML automatically. A subagent whose fixed role settings conflict with your
+override uses a generic agent loaded with the same role skill.
 
-The authored model/effort defaults for both tools live in `src/agents/role-defaults.ts`.
-`pnpm agents:generate` derives matching worker tables inside `squads-team` and
-`squad-fix`, so each skill works alone through GitHub or npm. Their
-`worker-models.md` references contain separate Codex and Claude columns. Tests reject stale references and compare the rows with both native formats.
+`pnpm agents:generate` renders the plugin agents and both `worker-models.md`
+references from `src/agents/`, so each skill works alone through GitHub or npm;
+tests reject a stale copy and any model name in them.
 
 Claude workers use the same precedence: your role-specific choice, then your
-overall choice, then the active installed role definition, else the bundled
-Claude defaults. Claude Code uses supported per-invocation `model`/`effort`
+overall choice, then the active installed role definition, then the tier
+guidance, else the runtime. Claude Code uses supported per-invocation `model`/`effort`
 fields for subagents and `--model`/`--effort` for independent CLI sessions.
 Claude Desktop sessions do not inherit a named subagent's frontmatter: select
 the resolved non-inherit model and effort in the session controls before sending
@@ -410,8 +399,8 @@ Thread instructions are loaded only for build chats; single-session paths skip t
 For runtimes requiring explicit creation and messaging authorization, a complete request is:
 
 > Use `squads-team` for this change. Create a separate chat for each implementation worker in this
-> project and keep this chat as lead. Give concurrent coding workers separate worktrees. Apply the Codex
-> role model/effort mapping, with any model or effort I specify taking precedence. Read worker reports
+> project and keep this chat as lead. Give concurrent coding workers separate worktrees. Pick worker models by
+> the bundled tier guidance, with any model or effort I specify taking precedence. Read worker reports
 > here; workers may send progress and final reports back to this lead. Run QA and Code Review as
 > subagents, and send findings back to the same implementation chat
 > until the gates pass. Integrate passing work into this branch, resolve conflicts, then clean its task
@@ -448,7 +437,7 @@ The executable contract is owned by the TypeScript validator and tests. Run
 not measured token usage. `pnpm eval:skills` prepares repeatable
 Claude/Codex evaluation packets and summarizes recorded observations without
 launching models. See [skill evaluation](docs/skill-evaluation.md) for the
-comparison protocol and evidence required before changing model defaults.
+comparison protocol and evidence required before changing the worker tier guidance.
 
 ## Written plans
 
@@ -472,6 +461,16 @@ done; the lead assigns live files and agents later. A plan never records a gate 
 prose between roles.
 
 ## Upgrading
+
+### To the release after 0.4.15
+
+- Agent files no longer carry a default `model` or `effort`. The next `squad-skills add` or
+  `squad-skills agents` without flags removes the pairs earlier versions wrote, and each role follows its
+  session. Those pairs were `opus` at `medium` on Claude Code, `squads-team` at `high`; and `gpt-6.1-sol`
+  on Codex, at `high` for `squads-team`, `squad-product`, `squad-fix` and `squad-code-review` and
+  `medium` for the rest. To keep them, pass them again per tool, for example
+  `--agent claude-code --model opus --effort medium,squads-team=high` and
+  `--agent codex --model gpt-6.1-sol --effort medium,squads-team=high,squad-product=high,squad-fix=high,squad-code-review=high`.
 
 ### From 0.3 to 0.4
 

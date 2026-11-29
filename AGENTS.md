@@ -100,7 +100,11 @@ checklist`. The catalog validator enforces the sequence.
     peer skill is absent, which verdict closes a stage, how findings return to
     the same owner and when retries stop (`HANDOFF-LOOP-*`), which tier a change runs
     (`HANDOFF-TIER-*`), and what a role does when a named peer is absent or it
-    runs on its own (`HANDOFF-SOLO-*`). Every member binds only entrypoints, and a boundary is stated by
+    runs on its own (`HANDOFF-SOLO-*`), and what every pass and report must carry:
+    the worker status, the closing evidence lines, a gate brief that does not
+    pre-judge its verdict, and the question a loosened gate puts to the user
+    (`HANDOFF-STATUS-001`, `HANDOFF-CLOSE-001`, `HANDOFF-BRIEF-001`,
+    `HANDOFF-INTEGRITY-001`). Every member binds only entrypoints, and a boundary is stated by
     both the sending and the receiving role.
   - `PLAN-DOCUMENT-*` — the shape of a written plan, bound on
     `plan-document-contract.md`, the file that owns it, on the product quality

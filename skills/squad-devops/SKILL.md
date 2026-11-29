@@ -132,6 +132,10 @@ non-independent verdicts; an explicitly required independent gate stays pending.
   locally. Keep local verification, the tier and unassigned gates' normal workflow; report the assigned
   gate pending until its verdict covers that diff and relevant environment. Implementation ready is not
   task done while an assigned gate is pending.
+- Each build pass ends with one status: `DONE`, `DONE_WITH_CONCERNS` naming each concern, `BLOCKED` naming
+  what blocks it, or `NEEDS_CONTEXT` naming the missing input; only the first two go to the gates.
+- Every build or gate report ends with `Failed or skipped:`, `Unverified:` and `Also changed:` lines, each
+  reading none when empty; a claim of done names the command, output or diff that shows it.
 
 ## Completion checklist
 

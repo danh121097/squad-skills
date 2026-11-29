@@ -12,27 +12,21 @@
  * source never runs this code, which is what `squad-skills agents` is for.
  */
 import type { AgentScope } from '../agents/agent-installation.ts';
-import type { RolePreferences } from '../agents/role-defaults.ts';
-import {
-  defaultClaudePreferencesByRole,
-  defaultCodexPreferencesByRole,
-  parseEffortOverrides,
-  parseModelOverrides,
-} from '../agents/role-defaults.ts';
+import { parseEffortOverrides, parseModelOverrides } from '../agents/role-defaults.ts';
 
 /** The two flags this CLI owns, read once and carried rather than re-scanned. */
 type AgentPreferences = Pick<AgentPlan, 'effort' | 'model' | 'roleEfforts' | 'roleModels'>;
 
 export interface AgentPlan {
   agents: string[];
-  /** Reasoning effort for every selected agent file, over the tool's catalog default. */
+  /** Reasoning effort for every selected agent file, written only when named. */
   effort: string | null;
   force: boolean;
-  /** Model for every selected agent file, over the tool's catalog default. */
+  /** Model for every selected agent file, written only when named. */
   model: string | null;
-  /** Reasoning effort for named roles, over both `effort` and the catalog default. */
+  /** Reasoning effort for named roles, over `effort`. */
   roleEfforts: Record<string, string>;
-  /** Model for named roles, over both `model` and the catalog default. */
+  /** Model for named roles, over `model`. */
   roleModels: Record<string, string>;
   scope: AgentScope;
   skills: string[];
@@ -60,8 +54,8 @@ const noAgentsFlag = '--no-agents';
 const readOnlyAddFlags = new Set(['--list', '-l', '--help', '-h']);
 const everyFlag = '--all';
 const listOptionFlags = ['--agent', '-a', '--skill', '-s'];
-// Model and effort have catalog defaults in `role-defaults.ts`, and these
-// flags override them.
+// The catalog ships no model or effort; these flags are the only way one is
+// written into an agent file.
 const modelFlags = ['--model'];
 const effortFlags = ['--effort'];
 
@@ -469,36 +463,6 @@ function ensureCopyInstallation(arguments_: string[]): string[] {
   return [...arguments_, '--copy'];
 }
 
-function formatDefaults(defaults: RolePreferences, field: 'model' | 'effort'): string {
-  const byValue = new Map<string, string[]>();
-
-  for (const [role, preference] of Object.entries(defaults)) {
-    const value = preference[field];
-    byValue.set(value, [...(byValue.get(value) ?? []), role]);
-  }
-
-  return [...byValue].map(([value, roles]) => wrapHelpLine(`  ${value}: `, roles)).join('\n');
-}
-
-/** Wraps a list at the help text's width, continuing under its first item. */
-function wrapHelpLine(prefix: string, items: string[]): string {
-  const lines = [prefix];
-
-  for (const [index, item] of items.entries()) {
-    const text = index < items.length - 1 ? `${item},` : item;
-    const current = lines[lines.length - 1] as string;
-
-    if (current.length > prefix.length && current.length + 1 + text.length > 78) {
-      lines.push(`${' '.repeat(prefix.length)}${text}`);
-    } else {
-      lines[lines.length - 1] =
-        current.length > prefix.length ? `${current} ${text}` : current + text;
-    }
-  }
-
-  return lines.join('\n');
-}
-
 function createHelpText(): string {
   return `Squad Skills
 
@@ -525,10 +489,10 @@ Agent options:
   --all             Every skill into every agent (add). A --skill or --agent
                     given alongside it wins, so --all --agent codex stays
                     codex-only
-  --model           Override the model in selected agent files: a model
+  --model           Set the model in selected agent files: a model
                     for every role, or <skill>=<model> for one. Repeatable or
                     comma-separated; inherit leaves model resolution to runtime
-  --effort          Override the reasoning effort in selected agent files:
+  --effort          Set the reasoning effort in selected agent files:
                     a level for every role, or <skill>=<level> for one.
                     Repeatable or comma-separated. Levels: low, medium, high,
                     xhigh, max, or inherit for runtime effort resolution
@@ -539,7 +503,7 @@ Examples:
   squad-skills add --skill squad-frontend --global --agent codex
   squad-skills agents --global
   squad-skills agents --global --agent claude-code --model opus --effort medium
-  squad-skills agents --global --agent codex --model gpt-6.1-sol --effort high
+  squad-skills agents --global --agent codex --effort high
   squad-skills agents --global --effort squad-qa=high,squad-frontend=low
   squad-skills agents --global --agent claude-code --model squad-qa=opus
 
@@ -552,20 +516,12 @@ field so Codex resolves it from the spawn request, [agents] defaults or parent
 session.
 
 A project install writes files meant to be committed: each agent names its
-skill by a path from the project root, skills-lock.json records the GitHub
-source at this version's release tag, and agent files carry a model or effort
-only when --model or --effort names one.
+skill by a path from the project root, and skills-lock.json records the GitHub
+source at this version's release tag.
 
-At global scope, each role's Claude Code agent carries a default model:
-${formatDefaults(defaultClaudePreferencesByRole, 'model')}
-and a default effort:
-${formatDefaults(defaultClaudePreferencesByRole, 'effort')}
-Each role's Codex agent carries a default model:
-${formatDefaults(defaultCodexPreferencesByRole, 'model')}
-and a default effort:
-${formatDefaults(defaultCodexPreferencesByRole, 'effort')}
---model and --effort override them; a role named with <skill>=<value> wins
-over a bare value. Every install regenerates these files, so pass the same
+No agent file carries a model or effort unless --model or --effort names one;
+the runtime resolves every field left out. A role named with <skill>=<value>
+wins over a bare value. Every install regenerates these files, so pass the same
 flags again to keep an override. A bare model applies to every selected tool;
 use --agent to target model IDs to the intended runtime.
 

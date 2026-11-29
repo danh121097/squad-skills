@@ -145,7 +145,7 @@ Passing slices still need integration; missing evidence or environments prevent 
   close; the lead composes these and never upgrades a gap into a result.
 - After a fix, QA reruns failed and affected checks, including neighboring regressions.
   For unchanged behavior, use existing tests covering those paths. Report what ran, which results
-  were reused and why. Review verifies the finding, fix and their blast radius.
+  were reused and why. Review marks each returned finding addressed or not, and checks the fix and its blast radius.
 - For a stage without an external owner, an absent squad peer's stage runs inline where this role's
   boundary allows, or is reported as a gap; a stage no pass ran is never reported as run.
 - When the user assigns QA or Code Review to another named session, hand off the exact diff (including
@@ -153,6 +153,13 @@ Passing slices still need integration; missing evidence or environments prevent 
   locally. Keep local verification, the tier and unassigned gates' normal workflow; report the assigned
   gate pending until its verdict covers that diff and relevant environment. Implementation ready is not
   task done while an assigned gate is pending.
+- Each build pass ends with one status: `DONE`, `DONE_WITH_CONCERNS` naming each concern, `BLOCKED` naming
+  what blocks it, or `NEEDS_CONTEXT` naming the missing input; only the first two go to the gates. The lead answers `NEEDS_CONTEXT` once from the request, repository or user, and takes a `BLOCKED` pass to the user with its options.
+- Every build or gate report ends with `Failed or skipped:`, `Unverified:` and `Also changed:` lines, each
+  reading none when empty; a claim of done names the command, output or diff that shows it.
+- A gate brief carries the diff, acceptance, commands and evidence, never the sender's expected verdict, a
+  severity cap or a request to overlook a path within the agreed scope; a gate judges the artifacts, not the
+  implementer's report.
 
 ## Completion checklist
 

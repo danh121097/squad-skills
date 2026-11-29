@@ -75,18 +75,25 @@
  * rose by 20 words: its `thread` mode starts a worker at once when the runtime
  * allows and runs a gate as a subagent when a woken turn is refused a start.
  */
+// On 2026-11-29 every build role, designer included, gained the worker status
+// and the three closing evidence lines, both gates the closing lines, the brief
+// rule and the gate-integrity question, and the leads the status, closing and
+// brief rules with who answers a missing input or a blocked pass;
+// worker models traded the fixed model table for tier guidance. Each is a
+// handoff clause both ends must state, so it sits in the entrypoint. Code review
+// and fix stayed under their previous figures and keep them.
 // Coordinator persistence and dispatch must also be reachable from a role-only load.
 // The 142-word shared boundary cannot be routed solely through orchestrator references;
-// these measured medians spend that reachability budget without changing model mappings.
+// these measured medians spend that reachability budget.
 export const skillPayloadCeilings: Readonly<Record<string, number>> = {
-  'squad-backend': 2235, // was 2115: role-only coordinator boundary
+  'squad-backend': 2289, // was 2235: worker status and closing evidence lines
   'squad-code-review': 2377, // was 2235: role-only coordinator boundary
-  'squad-designer': 2464, // was 2322: role-only coordinator boundary
-  'squad-devops': 2187, // was 2067: role-only coordinator boundary
+  'squad-designer': 2526, // was 2464: worker status and closing evidence lines
+  'squad-devops': 2231, // was 2187: worker status and closing evidence lines
   'squad-fix': 4671, // was 4631: Claude session model/effort pre-edit verification
-  'squad-frontend': 2139, // was 2011: role-only coordinator boundary
-  'squad-mobile': 2048, // was 1928: role-only coordinator boundary
+  'squad-frontend': 2192, // was 2139: worker status and closing evidence lines
+  'squad-mobile': 2092, // was 2048: worker status and closing evidence lines
   'squad-product': 2472, // was 2359: role-only coordinator boundary
-  'squad-qa': 2513, // was 2371: role-only coordinator boundary
-  'squads-team': 4086, // was 3948: role-only coordinator boundary
+  'squad-qa': 2525, // was 2513: closing lines, brief and gate-integrity rules
+  'squads-team': 4192, // was 4086: worker status, closing lines, brief rule, model tiers
 };

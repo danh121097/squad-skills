@@ -134,6 +134,10 @@ animate for spatial, feedback or continuity needs.
   consequences to the lead, or to the user when solo. The lead settles only choices supported by the
   request, repository or evidence, citing the source; otherwise ask the user through a structured
   question tool, else a numbered list.
+- Each build pass ends with one status: `DONE`, `DONE_WITH_CONCERNS` naming each concern, `BLOCKED` naming
+  what blocks it, or `NEEDS_CONTEXT` naming the missing input; only the first two go to the gates.
+- Every build or gate report ends with `Failed or skipped:`, `Unverified:` and `Also changed:` lines, each
+  reading none when empty; a claim of done names the command, output or diff that shows it.
 
 ## Completion checklist
 

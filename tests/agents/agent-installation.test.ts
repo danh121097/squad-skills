@@ -5,7 +5,6 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { installAgentDefinitions } from '../../src/agents/agent-installation.ts';
-import { workerModelReferences } from '../../src/agents/worker-models.ts';
 
 const packageRoot = path.resolve(import.meta.dirname, '../..');
 let home: string;
@@ -195,7 +194,7 @@ describe('installAgentDefinitions', () => {
     expect(result.messages.join('\n')).not.toContain('Ignored --model');
   });
 
-  it("writes each role's default model and effort, and a named role's override over a bare one", async () => {
+  it("writes no model or effort unless named, and a named role's override over a bare one", async () => {
     await installSkillInto('.claude', 'squad-qa');
     await installSkillInto('.claude', 'squad-fix');
     await installSkillInto('.claude', 'squads-team');
@@ -206,10 +205,10 @@ describe('installAgentDefinitions', () => {
 
     await request({ agents: ['claude-code'], skills: ['squad-qa', 'squad-fix'] });
 
-    expect(await fieldOf('squad-qa', 'effort')).toBe('medium');
-    expect(await fieldOf('squad-fix', 'effort')).toBe('medium');
-    expect(await fieldOf('squad-qa', 'model')).toBe('opus');
-    expect(await fieldOf('squad-fix', 'model')).toBe('opus');
+    expect(await fieldOf('squad-qa', 'effort')).toBeUndefined();
+    expect(await fieldOf('squad-fix', 'effort')).toBeUndefined();
+    expect(await fieldOf('squad-qa', 'model')).toBeUndefined();
+    expect(await fieldOf('squad-fix', 'model')).toBeUndefined();
 
     await request({
       agents: ['claude-code'],
@@ -228,20 +227,20 @@ describe('installAgentDefinitions', () => {
     expect(await fieldOf('squads-team', 'model')).toBe('haiku');
   });
 
-  it('keeps native agents and worker tables aligned for both tools without changing global defaults', async () => {
-    const expected: Record<string, [string, string]> = {
-      'squad-backend': ['gpt-6.1-sol', 'medium'],
-      'squad-code-review': ['gpt-6.1-sol', 'high'],
-      'squad-designer': ['gpt-6.1-sol', 'medium'],
-      'squad-devops': ['gpt-6.1-sol', 'medium'],
-      'squad-fix': ['gpt-6.1-sol', 'high'],
-      'squad-frontend': ['gpt-6.1-sol', 'medium'],
-      'squad-mobile': ['gpt-6.1-sol', 'medium'],
-      'squad-product': ['gpt-6.1-sol', 'high'],
-      'squad-qa': ['gpt-6.1-sol', 'medium'],
-      'squads-team': ['gpt-6.1-sol', 'high'],
-    };
-    for (const name of Object.keys(expected)) await installSkillInto('.agents', name);
+  it('leaves model and effort to the runtime for both tools without changing global defaults', async () => {
+    const names = [
+      'squad-backend',
+      'squad-code-review',
+      'squad-designer',
+      'squad-devops',
+      'squad-fix',
+      'squad-frontend',
+      'squad-mobile',
+      'squad-product',
+      'squad-qa',
+      'squads-team',
+    ];
+    for (const name of names) await installSkillInto('.agents', name);
     const configFile = path.join(home, '.codex/config.toml');
     await mkdir(path.dirname(configFile), { recursive: true });
     const defaults =
@@ -251,20 +250,11 @@ describe('installAgentDefinitions', () => {
     const result = await request({ skills: [] });
 
     expect(result.written).toHaveLength(20);
-    for (const [name, [model, effort]] of Object.entries(expected)) {
-      const file = await readFile(path.join(home, `.codex/agents/${name}.toml`), 'utf8');
-      expect(file, name).toContain(`\nmodel = "${model}"\n`);
-      expect(file, name).toContain(`\nmodel_reasoning_effort = "${effort}"\n`);
-      const claudeEffort = name === 'squads-team' ? 'high' : 'medium';
+    for (const name of names) {
+      const codex = await readFile(path.join(home, `.codex/agents/${name}.toml`), 'utf8');
+      expect(codex, name).not.toMatch(/^model(_reasoning_effort)? = /m);
       const claude = await readFile(path.join(home, `.claude/agents/${name}.md`), 'utf8');
-      expect(claude, name).toContain('\nmodel: opus\n');
-      expect(claude, name).toContain(`\neffort: ${claudeEffort}\n`);
-      for (const reference of workerModelReferences) {
-        const table = await readFile(path.join(packageRoot, reference), 'utf8');
-        expect(table, `${reference}: ${name}`).toContain(
-          `| \`${name}\` | \`${model}\` | \`${effort}\` | \`opus\` | \`${claudeEffort}\` |`
-        );
-      }
+      expect(claude, name).not.toMatch(/^(model|effort): /m);
     }
     expect(await readFile(configFile, 'utf8')).toContain(defaults);
     expect(await readFile(`${configFile}.squad-skills-backup`, 'utf8')).toBe(defaults);

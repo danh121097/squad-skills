@@ -34,15 +34,23 @@ product surface bound by no ceiling and no clause, and the two would drift. The
 upstream Skills CLI exposes no install hook and has no agent concept, which is
 why `squad-skills agents` exists for the GitHub path.
 
-Model/effort defaults for both runtimes are authored in `src/agents/role-defaults.ts`.
-The installer derives native-agent fields from them; `pnpm agents:generate` also
-renders each orchestrator's `worker-models.md` with Codex and Claude columns. Two generated copies keep
-each skill installable alone, without a cross-skill link or an npm runtime.
-Tests compare both copies to the renderer and the native-agent expectations.
-They carry the same per-field selection rules, with runtime-specific override
-controls: a generic-agent path for fixed Codex roles, and supported model/effort
-controls plus forced-setting caveats for Claude. Edit the source and
-regenerate rather than maintaining a second mapping by hand.
+The catalog ships no model or effort. Until 2026-11 `src/agents/role-defaults.ts`
+held a model/effort pair per role for each runtime; the Codex ids aged as soon as a
+newer release shipped, and a fixed pair a user's plan could not run broke the role
+for that user. The choice moved to the user: agent files carry a field only when
+`--model` or `--effort` names one, and the bundled `worker-models.md` states the
+strength each job needs in tiers — build roles follow the session, gates take the
+builder's tier or stronger and the strongest allowed on `high` work — so it stays
+true across model releases. Removing the names was a decision about ownership and
+needed no output comparison. The tiers are different: they are an unmeasured
+starting rule, labelled as one in `worker-models.md`, and the first claim that a
+tier serves a role better needs the comparison `docs/skill-evaluation.md` asks for. `pnpm agents:generate` renders the plugin agents
+and each orchestrator's `worker-models.md`; two generated copies keep each skill
+installable alone, without a cross-skill link or an npm runtime, and tests reject
+a stale copy or a model name in either. They carry the same per-field selection
+rules, with runtime-specific override controls: a generic-agent path for fixed
+Codex roles, and supported model/effort controls plus forced-setting caveats for
+Claude. Edit the source and regenerate rather than editing a generated file.
 
 Claude Desktop worker sessions are independent from named subagents, so their
 agent frontmatter cannot choose a session model. The lead selects non-inherit
@@ -101,6 +109,38 @@ QA and Review also split the dimensions they had both claimed. QA executes
 security, performance and rollback checks; Review judges them statically. Test
 adequacy is QA's, and Review reports a test only when it mirrors the
 implementation.
+
+## Worker status, closing lines and gate briefs
+
+Added 2026-11-29 after comparing the catalog with obra/superpowers,
+garrytan/gstack and DeadInternetStudios/100x-engineer-skill. Each rule is one
+those catalogs converged on; the comparison is evidence of a shared pattern,
+not a measurement of this catalog's output, so none of it is reported as an
+improvement until the evaluation harness shows one.
+
+- `HANDOFF-STATUS-001`: gates had verdicts and build passes had none, so a lead
+  read free prose to tell a finished pass from a stuck one. superpowers and
+  gstack use the same four worker statuses independently.
+- `HANDOFF-CLOSE-001`: a summary written from memory reports what the agent
+  remembers. gstack's three fixed lines (failed or skipped, unverified, also
+  changed) make an omission visible; "none" answers where a missing line does not.
+- `HANDOFF-BRIEF-001`: the controller that built a slice wants it to pass.
+  superpowers stops a dispatch whose prompt caps severity or asks a reviewer not
+  to flag something; here both the senders and the gates state the rule, so a
+  gate can refuse a pre-judged brief.
+- `HANDOFF-INTEGRITY-001`: loosening a gate is the cheapest way to turn it
+  green. gstack puts every weakened test, raised timeout or suppression to the
+  user; the gates detect it and the user decides.
+- `HANDOFF-RERUN-001` now asks Review to mark each returned finding addressed
+  or not, the scoped re-review that makes superpowers' fix loop converge.
+
+Two patterns were left out on purpose. Session-start bootstraps and Stop-hook
+contracts conflict with "no hook enforces a gate"; gstack's own measurement
+shows hooks hold multi-phase ordering that prose did not, which is a reason to
+pilot one in the Claude Code plugin surface, not to ship one unmeasured. File
+briefs and diff files for subagents conflict with "no records written to disk"
+unless that rule gains an exception for temporary files outside the user's
+repository.
 
 ## Quality bar and checklist
 

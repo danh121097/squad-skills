@@ -410,7 +410,7 @@ export const boundaryClauses: BoundaryClause[] = [
     // Both gates and their lead carry the same delta-sized return edge so a fix
     // does not silently restart unaffected work or skip affected evidence.
     statement:
-      'After a fix, QA reruns failed and affected checks, including neighboring regressions. For unchanged behavior, use existing tests covering those paths. Report what ran, which results were reused and why. Review verifies the finding, fix and their blast radius',
+      'After a fix, QA reruns failed and affected checks, including neighboring regressions. For unchanged behavior, use existing tests covering those paths. Report what ran, which results were reused and why. Review marks each returned finding addressed or not, and checks the fix and its blast radius',
     files: [codeReviewSkill, qaSkill, teamSkill],
   },
   {
@@ -488,6 +488,50 @@ export const boundaryClauses: BoundaryClause[] = [
     // gate as risk, and leaves the peer gate to the user.
     statement:
       'invoked alone, choose the tier (higher when uncertain) and run only this gate. A missing earlier gate is residual risk, not a stop. Report evidence/environment needs or `BLOCKED` to the user with the missing input; suggest the peer gate in one line',
+    files: [codeReviewSkill, qaSkill],
+  },
+  {
+    id: 'HANDOFF-STATUS-001',
+    // Gates had verdicts and build passes had none, so a lead read free prose to
+    // tell a finished pass from a stuck one, and a pass that hit a wall reached
+    // the gates anyway. The names follow the worker statuses superpowers and
+    // gstack converged on independently; the leads' copies say who answers a
+    // missing input and a blocked pass. squad-designer joins the slice roles
+    // here: its component passes reach the same gates, and a status is not the
+    // artifact boundary its absence from the other handoff clauses protects.
+    statement:
+      'Each build pass ends with one status: `DONE`, `DONE_WITH_CONCERNS` naming each concern, `BLOCKED` naming what blocks it, or `NEEDS_CONTEXT` naming the missing input; only the first two go to the gates',
+    files: [...rolesWithAnImplementationSlice, designerSkill, teamSkill],
+  },
+  {
+    id: 'HANDOFF-CLOSE-001',
+    // A summary written from memory reports what the agent remembers. Three
+    // fixed lines make a skipped check, an unverified claim and an edit outside
+    // the slice visible even when the reader skims, and "none" is an answer
+    // where an omitted line is not. A plan from squad-product is neither a
+    // build nor a gate report, so it is not bound.
+    statement:
+      'Every build or gate report ends with `Failed or skipped:`, `Unverified:` and `Also changed:` lines, each reading none when empty; a claim of done names the command, output or diff that shows it',
+    files: [...rolesWithAnImplementationSlice, codeReviewSkill, designerSkill, qaSkill, teamSkill],
+  },
+  {
+    id: 'HANDOFF-BRIEF-001',
+    // The controller that built a slice wants it to pass. A brief that says what
+    // verdict it expects, caps severity or asks a gate to skip a path pre-judges
+    // the gate it dispatches; both the senders and the receiving gates state it,
+    // so a gate can refuse such a brief.
+    statement:
+      "A gate brief carries the diff, acceptance, commands and evidence, never the sender's expected verdict, a severity cap or a request to overlook a path within the agreed scope; a gate judges the artifacts, not the implementer's report",
+    files: [codeReviewSkill, fixSkill, qaSkill, teamSkill],
+  },
+  {
+    id: 'HANDOFF-INTEGRITY-001',
+    // The cheapest way to turn a gate green is to loosen it. Detecting that is the
+    // gates' job, deciding whether the loosening stays is the user's. A test
+    // removed with the behavior the diff removes is not a loosening, and the
+    // question is a warning rather than a blocker, so it never stalls a unit.
+    statement:
+      'A weakened assertion, a skipped or deleted test, a raised timeout or a new suppression for behavior the diff does not change is a warning for the user to decide: restore it, keep it with a stated reason, or leave it open',
     files: [codeReviewSkill, qaSkill],
   },
   {

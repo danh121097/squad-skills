@@ -1,18 +1,17 @@
 /**
- * Per-tool model and reasoning defaults, and how a caller overrides them.
+ * Model and effort belong to the user, not the catalog.
  *
- * Claude Code runs every role on `opus` at `medium` effort, except
- * `squads-team`, which coordinates the others at `high`: the model already
- * carries each role's depth, and a higher effort spends tokens on every turn
- * of every run.
+ * No role ships a model or an effort. A generated agent carries a field only
+ * when the caller names one, so the runtime resolves everything else from the
+ * session, its own defaults or the spawn request. A catalog model ages the day
+ * a vendor ships a newer one, and a fixed pair a user's plan cannot run breaks
+ * the role for that user; the skills say what strength each job needs in tiers
+ * instead (`renderWorkerModels`).
  *
  * A caller overrides every role with a bare value, or one role with
  * `<skill>=<value>`, and `inherit` drops the field for runtime resolution.
- *
- * Codex uses Sol at medium for settled work and Sol at high for the four
- * planning, diagnosis and review roles. Claude Code keeps its existing defaults.
- * Every shipped skill has an entry in each table, and
- * `tests/agents/plugin-agents.test.ts` holds them to the `skills/` directory.
+ * `tests/agents/plugin-agents.test.ts` holds `catalogRoleNames` to the
+ * `skills/` directory.
  */
 
 export const effortLevels = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
@@ -22,37 +21,19 @@ export const inheritPreference = 'inherit';
 
 export type AgentTool = 'claude-code' | 'codex';
 
-export type RolePreferences = Readonly<
-  Record<string, { readonly model: string; readonly effort: string }>
->;
-
-/** Authored once; native agents and worker tables derive from these pairs. */
-export const defaultClaudePreferencesByRole: RolePreferences = {
-  'squad-backend': { model: 'opus', effort: 'medium' },
-  'squad-code-review': { model: 'opus', effort: 'medium' },
-  'squad-designer': { model: 'opus', effort: 'medium' },
-  'squad-devops': { model: 'opus', effort: 'medium' },
-  'squad-fix': { model: 'opus', effort: 'medium' },
-  'squad-frontend': { model: 'opus', effort: 'medium' },
-  'squad-mobile': { model: 'opus', effort: 'medium' },
-  'squad-product': { model: 'opus', effort: 'medium' },
-  'squad-qa': { model: 'opus', effort: 'medium' },
-  'squads-team': { model: 'opus', effort: 'high' },
-};
-
-/** Authored once; native agent defaults and bundled worker-chat tables derive from these pairs. */
-export const defaultCodexPreferencesByRole: RolePreferences = {
-  'squad-backend': { model: 'gpt-6.1-sol', effort: 'medium' },
-  'squad-code-review': { model: 'gpt-6.1-sol', effort: 'high' },
-  'squad-designer': { model: 'gpt-6.1-sol', effort: 'medium' },
-  'squad-devops': { model: 'gpt-6.1-sol', effort: 'medium' },
-  'squad-fix': { model: 'gpt-6.1-sol', effort: 'high' },
-  'squad-frontend': { model: 'gpt-6.1-sol', effort: 'medium' },
-  'squad-mobile': { model: 'gpt-6.1-sol', effort: 'medium' },
-  'squad-product': { model: 'gpt-6.1-sol', effort: 'high' },
-  'squad-qa': { model: 'gpt-6.1-sol', effort: 'medium' },
-  'squads-team': { model: 'gpt-6.1-sol', effort: 'high' },
-};
+/** Every role a `<skill>=<value>` override may name. */
+export const catalogRoleNames: readonly string[] = [
+  'squad-backend',
+  'squad-code-review',
+  'squad-designer',
+  'squad-devops',
+  'squad-fix',
+  'squad-frontend',
+  'squad-mobile',
+  'squad-product',
+  'squad-qa',
+  'squads-team',
+];
 
 /** What a caller asked for: one value for every role, and values for named roles. */
 export interface RoleOverrides {
@@ -115,7 +96,7 @@ function parseRoleOverrides(
       continue;
     }
 
-    if (!Object.hasOwn(defaultClaudePreferencesByRole, role)) {
+    if (!catalogRoleNames.includes(role)) {
       const unknown = role === '' ? 'no skill is named' : `${role} is not a skill in this catalog`;
 
       return { kind: 'error', message: `${flag} ${value}: ${unknown}.` };
@@ -135,29 +116,17 @@ function parseRoleOverrides(
 
 /**
  * The effort written into one role's agent file, or null for none. A named
- * role wins over the value for every role, which wins over the catalog default.
+ * role wins over the value for every role; with neither, the file carries none.
  */
-export function resolveRoleEffort(
-  name: string,
-  overrides: RoleOverrides = {},
-  tool: AgentTool = 'claude-code'
-): string | null {
-  const defaults =
-    tool === 'codex' ? defaultCodexPreferencesByRole : defaultClaudePreferencesByRole;
-  return resolve(overrides.roleEfforts?.[name] ?? overrides.effort ?? defaults[name]?.effort);
+export function resolveRoleEffort(name: string, overrides: RoleOverrides = {}): string | null {
+  return resolve(overrides.roleEfforts?.[name] ?? overrides.effort);
 }
 
 /** The model written into one role's agent file, resolved the same way. */
-export function resolveRoleModel(
-  name: string,
-  overrides: RoleOverrides = {},
-  tool: AgentTool = 'claude-code'
-): string | null {
-  const defaults =
-    tool === 'codex' ? defaultCodexPreferencesByRole : defaultClaudePreferencesByRole;
-  return resolve(overrides.roleModels?.[name] ?? overrides.model ?? defaults[name]?.model);
+export function resolveRoleModel(name: string, overrides: RoleOverrides = {}): string | null {
+  return resolve(overrides.roleModels?.[name] ?? overrides.model);
 }
 
-function resolve(value: string | undefined): string | null {
-  return value === undefined || value === inheritPreference ? null : value;
+function resolve(value: string | null | undefined): string | null {
+  return value === undefined || value === null || value === inheritPreference ? null : value;
 }

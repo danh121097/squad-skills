@@ -252,8 +252,20 @@ describe('handoff contract family', () => {
     }
   });
 
+  // The designer's artifact boundary is owned by BOUNDARY-ARTIFACT-001 and
+  // BOUNDARY-LOGIC-001. The clauses listed here carry no artifact: who answers a
+  // user's question, and the status and closing lines every pass that reaches
+  // the gates reports. A new entry has to be argued in the diff that adds it.
+  const designerNonArtifactClauses = [
+    'HANDOFF-DECISION-001',
+    'HANDOFF-STATUS-001',
+    'HANDOFF-CLOSE-001',
+  ];
+
   it('keeps the designer entrypoint out of every artifact-carrying handoff clause', () => {
-    const artifactClauses = handoffClauses.filter((clause) => clause.id !== 'HANDOFF-DECISION-001');
+    const artifactClauses = handoffClauses.filter(
+      (clause) => !designerNonArtifactClauses.includes(clause.id)
+    );
 
     expect(artifactClauses.some((clause) => clause.files.includes(designerEntrypoint))).toBe(false);
   });

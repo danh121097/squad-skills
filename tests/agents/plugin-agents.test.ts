@@ -11,10 +11,7 @@ import {
   renderWorkerChatDispatch,
   renderCodexWorktreeHandoff,
 } from '../../src/agents/worker-models.ts';
-import {
-  defaultClaudePreferencesByRole,
-  defaultCodexPreferencesByRole,
-} from '../../src/agents/role-defaults.ts';
+import { catalogRoleNames } from '../../src/agents/role-defaults.ts';
 import {
   readSkillAgentDefinition,
   renderPluginAgentFile,
@@ -41,7 +38,7 @@ async function definitionOf(name: string) {
 }
 
 describe('plugin agent definitions', () => {
-  it.each(workerModelReferences)("%s matches both runtimes' role mappings", async (file) => {
+  it.each(workerModelReferences)('%s matches its renderer', async (file) => {
     const source = await readFile(path.join(projectRoot, file), 'utf8');
     expect(
       await readFile(
@@ -174,20 +171,25 @@ describe('plugin agent definitions', () => {
     );
   });
 
-  // A skill missing from a table ships an agent with no model or effort,
-  // silently following the session instead of what its role was given.
-  it('gives every skill a default model and effort, and no skill that is not shipped', () => {
-    expect(Object.keys(defaultClaudePreferencesByRole).sort()).toEqual(skillNames);
-    expect(Object.keys(defaultCodexPreferencesByRole).sort()).toEqual(skillNames);
+  // An override naming a role the catalog does not list is refused, so the list
+  // must track the shipped skills exactly.
+  it('lets an override name every shipped skill, and no skill that is not shipped', () => {
+    expect([...catalogRoleNames].sort()).toEqual(skillNames);
+  });
+
+  // A catalog model ages when a vendor ships a newer one and breaks the role for
+  // a user whose plan cannot run it, so the plugin agents follow the session.
+  it('ships plugin agents with no model or effort, and worker models that name none', async () => {
     for (const name of skillNames) {
-      expect(defaultClaudePreferencesByRole[name]).toEqual({
-        model: expect.any(String),
-        effort: expect.any(String),
-      });
-      expect(defaultCodexPreferencesByRole[name]).toEqual({
-        model: expect.any(String),
-        effort: expect.any(String),
-      });
+      const committed = await readFile(path.join(agentsRoot, `${name}.md`), 'utf8');
+
+      expect(committed, name).not.toMatch(/^(model|effort): /m);
+    }
+    for (const reference of workerModelReferences) {
+      const text = await readFile(path.join(projectRoot, reference), 'utf8');
+
+      expect(text, reference).toContain('The catalog names no model and no effort');
+      expect(text, reference).not.toMatch(/opus|sonnet|haiku|fable|gpt-/i);
     }
   });
 

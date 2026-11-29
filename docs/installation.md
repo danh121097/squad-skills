@@ -99,9 +99,9 @@ The agent definitions are committed at `agents/`, one per skill, and a plugin ag
 reaches its role by skill name because a plugin installs both halves at once.
 `pnpm agents:generate` rewrites each one from its `SKILL.md`, and `pnpm test`
 fails if a committed file has fallen behind, so a skill description never drifts away from the agent
-that carries it. Each plugin agent carries its role's default model and
-reasoning effort; a plugin install takes no `--model` or `--effort` flag, so a
-different value needs the npm CLI's agent files instead.
+that carries it. A plugin agent carries no model or reasoning effort,
+so it follows the session; a plugin install takes no `--model` or `--effort`
+flag, so a fixed value needs the npm CLI's agent files instead.
 
 ## As a Codex plugin
 
@@ -142,10 +142,10 @@ A definition carries the skill's own name and description and points at the
 installed `SKILL.md`; it never copies the role's content, so editing a skill
 changes what its agent does on the next install.
 
-`pnpm agents:generate` also refreshes the bundled worker model references for
-Codex and Claude from the shared role defaults. Keep these generated files with their owning
-skills so a GitHub-only installation can select the same defaults for worker
-chats without the npm CLI. They are checked for drift by `pnpm test`.
+`pnpm agents:generate` also refreshes the bundled worker model references, which
+name no model and pick a worker's model by tier when the user chose none. Keep
+these generated files with their owning skills so a GitHub-only installation
+selects worker models the same way without the npm CLI. They are checked for drift by `pnpm test`.
 
 ```sh
 npx squad-skills add --skill squad-qa --global --agent claude-code --agent codex
@@ -175,10 +175,11 @@ Notes:
   copy on later runs, appends only entries that are missing, and never rewrites
   one that already exists. A config that defines `agents` with dotted keys or an
   inline table is left unedited, and the entries to add are printed instead.
-- Each Codex agent file carries its role's model and reasoning effort. Regenerate
-  installed definitions with `squad-skills agents --global --agent codex` to apply
-  the catalog defaults; `[agents]` defaults stay intact. Use `--model`, `--effort`,
-  named overrides or `inherit` as described in the [README](../README.md#each-role-as-a-subagent-too).
+- A Codex agent file carries `model` or `model_reasoning_effort` only when
+  `--model` or `--effort` names one; otherwise Codex resolves them, and
+  `[agents]` defaults stay intact. Regenerating without those flags removes
+  fields an earlier install wrote. Use `--model`, `--effort`, named overrides or
+  `inherit` as described in the [README](../README.md#each-role-as-a-subagent-too).
 - `add --list` and `add --help` only list or print help, so they write no agent
   definitions and leave `skills-lock.json` alone.
 - A file the CLI did not generate is never replaced. It is reported and kept

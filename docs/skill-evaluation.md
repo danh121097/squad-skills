@@ -1,8 +1,9 @@
 # Evaluate skill changes
 
 The offline gate checks catalog integrity and evaluation tooling. It does not run
-Claude or Codex, spend model credits, or establish that output improved. Keep the
-current model/effort mapping until a repeated comparison supports changing it.
+Claude or Codex, spend model credits, or establish that output improved. The
+catalog names no model; a claim that one tier or model serves a role better
+needs a repeated comparison before the tier guidance in `worker-models.md` says so.
 
 ## Inspect reading cost
 
@@ -124,7 +125,7 @@ The offline regression suite proves the math fixture fails for both defects and 
 packet separation and reading-path coverage. It does not execute the orchestration. Grade actual tool
 calls, checkout paths, frozen diffs, verdicts, integrated contents and cleanup from authorized runtime runs.
 Declared coordination payload paths use the Codex route; Claude comparisons use observed runtime usage,
-not that static estimate. Keep model mappings fixed until repeated results support a change.
+not that static estimate. Keep the tier guidance unchanged until repeated results support a change.
 
 The `coordinator-follow-up-codex` and `coordinator-follow-up-claude` packets exercise a
 single-role entrypoint after a completed worker task and context summary, including its route back to the

@@ -228,7 +228,7 @@ describe('project-scope install', () => {
 });
 
 describe('global-scope install', () => {
-  it('keeps absolute home paths, catalog defaults and Codex registration', async () => {
+  it('keeps absolute home paths, no model defaults and Codex registration', async () => {
     const result = await runCli([
       'add',
       '--global',
@@ -248,8 +248,8 @@ describe('global-scope install', () => {
 
     expect(skillPathIn(claude)).toBe(path.join(home, '.claude/skills/squad-qa/SKILL.md'));
     expect(skillPathIn(codex)).toBe(path.join(home, '.agents/skills/squad-qa/SKILL.md'));
-    expect(claude).toContain('\nmodel: opus\neffort: medium\n');
-    expect(codex).toContain('\nmodel = "gpt-6.1-sol"\nmodel_reasoning_effort = "medium"\n');
+    expect(claude).not.toMatch(/^(model|effort): /m);
+    expect(codex).not.toMatch(/^model(_reasoning_effort)? = /m);
     expect(await readFile(path.join(home, '.codex/config.toml'), 'utf8')).toContain(
       'config_file = "agents/squad-qa.toml"'
     );
