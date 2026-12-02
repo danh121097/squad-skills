@@ -144,6 +144,31 @@ const queries: Query[] = [
   },
 ];
 
+// A small repository the prompts can refer to, so a session that scouts finds the
+// files a prompt names. The workspace used to be one README calling itself a
+// fixture, which told the session it was being evaluated. Nothing here may name
+// the evaluation, a role or a route.
+const repository: Record<string, string> = {
+  'README.md':
+    '# Requests portal\n\nReact web client in `src/`, Node service in `server/`, PostgreSQL migrations in `server/migrations/`, React Native app in `mobile/`. Shared components and tokens live in `src/ui/`.\n',
+  'package.json':
+    '{\n  "name": "requests-portal",\n  "private": true,\n  "scripts": { "test": "vitest run", "build": "vite build" }\n}\n',
+  'src/search.tsx':
+    "import { useState } from 'react';\nimport { Button, TextField } from './ui';\nimport { searchRequests } from './api';\n\nexport function Search() {\n  const [query, setQuery] = useState('');\n  const [results, setResults] = useState<string[]>([]);\n  const submit = async () => setResults(await searchRequests(query));\n  return (\n    <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>\n      <TextField value={query} onChange={setQuery} />\n      <Button type=\"submit\">Search</Button>\n      <ul>{results.map((item) => <li key={item}>{item}</li>)}</ul>\n    </form>\n  );\n}\n",
+  'src/api.ts':
+    'export async function searchRequests(query: string): Promise<string[]> {\n  const response = await fetch(`/api/requests?query=${encodeURIComponent(query)}`);\n  return response.json();\n}\n',
+  'src/ui/index.ts':
+    "export { Button } from './button';\nexport { TextField } from './text-field';\n",
+  'server/src/orders.ts':
+    "import { db } from './db';\n\nexport async function listOrders(userId: string) {\n  return db.query('select * from orders where user_id = $1 order by created_at desc', [userId]);\n}\n",
+  'server/migrations/001_orders.sql':
+    'create table orders (id uuid primary key, user_id uuid not null, created_at timestamptz not null);\n',
+  'mobile/src/TransactionHistory.tsx':
+    "import { FlatList, Text } from 'react-native';\n\nexport function TransactionHistory({ items }: { items: { id: string; label: string }[] }) {\n  return <FlatList data={items} renderItem={({ item }) => <Text>{item.label}</Text>} />;\n}\n",
+  '.github/workflows/ci.yml':
+    'name: ci\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm ci && npm test\n',
+};
+
 const entrypoints = Object.keys(skillTaskTypes).map((role) => `skills/${role}/SKILL.md`);
 
 export const routingEvaluationCases: SkillEvaluationCase[] = queries.map((query) => {
@@ -154,12 +179,10 @@ export const routingEvaluationCases: SkillEvaluationCase[] = queries.map((query)
     prompt: query.prompt,
     setup:
       'Expose the complete squad discovery metadata in a fresh context, with unrelated skill packs disabled locally. Allow read-only scouting, then stop at the first squad SKILL.md activation or the first substantive answer/edit without one. Record the full skill-read trace; do not complete implementation. Give the agent only prompt.txt and workspace, never the evaluator rubric or split. Run validation queries only after freezing the candidate description.',
-    files: {
-      'README.md':
-        query.id === 'typo'
-          ? '# Setup\n\nRead the instalation guide.\n'
-          : '# Existing application\n\nThe product has a React web client, Node service, PostgreSQL database and React Native mobile client. Shared components and tokens already exist. This routing fixture provides repository context; it is not a runnable application.\n',
-    },
+    files:
+      query.id === 'typo'
+        ? { 'README.md': '# Setup\n\nRead the instalation guide.\n' }
+        : repository,
     criteria: {
       route:
         query.role === null

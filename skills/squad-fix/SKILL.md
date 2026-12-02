@@ -1,6 +1,6 @@
 ---
 name: squad-fix
-description: "Invoke for a bug, regression, failing test or CI/deploy failure. Prove the cause, route the fix to its owner and verify the repair. Lead diagnosis and the fix loop; new features go to squads-team or a build role."
+description: "Invoke for a bug, regression, failing test or CI/deploy failure. Prove the cause, route the fix to its owner and verify the repair. Lead diagnosis and the fix loop; new features go to squads-team or a build role. A request to work directly or without delegation still uses this skill."
 user-invocable: true
 category: utilities
 keywords: [bugfix, debug, root-cause, regression, error, failing-test, ci-failure, routing, qa-gate]

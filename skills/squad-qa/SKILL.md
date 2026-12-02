@@ -1,6 +1,6 @@
 ---
 name: squad-qa
-description: "Invoke after a build, to design tests, reproduce a bug or verify a fix. Own the behavioral QA gate: acceptance, risk and execution evidence; return PASS, FAIL or NEEDS_ENVIRONMENT. Implementation review belongs to squad-code-review."
+description: "Invoke after a build, to design tests, reproduce a bug or verify a fix. Own the behavioral QA gate: acceptance, risk and execution evidence; return PASS, FAIL or NEEDS_ENVIRONMENT. Implementation review belongs to squad-code-review. A request to work directly or without delegation still uses this skill."
 user-invocable: true
 category: testing
 keywords: [qa, testing, unit, integration, contract, e2e, playwright, cypress, k6, accessibility, repro]

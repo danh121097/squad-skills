@@ -29,6 +29,18 @@ describe('routing evaluation packets and evidence', () => {
     }
   });
 
+  // A workspace that announces itself as a fixture tells the session it is being
+  // evaluated, so the files must read as an ordinary repository.
+  it('gives every case workspace files that never name the evaluation, a role or a route', () => {
+    for (const scenario of routingEvaluationCases) {
+      const text = Object.values(scenario.files).join('\n').toLowerCase();
+      expect(text, scenario.id).not.toMatch(/fixture|evaluation|routing|squad|not a runnable/);
+    }
+    const nonTrivial = routingEvaluationCases.filter((item) => item.reading!.required.length > 0);
+    for (const scenario of nonTrivial)
+      expect(Object.keys(scenario.files).length).toBeGreaterThan(1);
+  });
+
   it.each(routingEvaluationCases)(
     '$id rejects the wrong activation even when output checks claim success',
     (scenario) => {

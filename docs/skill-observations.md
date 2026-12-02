@@ -124,3 +124,48 @@ maintainer records confirmed ones here, newest at the bottom.
   slots that stay absent until they hold something. On 2026-09-29 the slots and
   the gate records were dropped: a written plan is one `plan.md`, and phases
   move to `phases/` only when the plan is too long for one file.
+
+## 8. Three external catalogs read against this one — 2026-11-29
+
+- **Built:** none — comparative read of `github.com/obra/superpowers`,
+  `github.com/garrytan/gstack` and `github.com/DeadInternetStudios/100x-engineer-skill`.
+- **Skill:** catalog 0.4.15
+- **Missed:** build passes returned no status the lead could act on; reports had
+  no fixed lines for skipped checks, unverified claims and edits outside the
+  slice; nothing stopped a lead from pre-judging the gate it dispatched or a diff
+  from loosening a gate unnoticed; the catalog pinned model ids that aged with
+  each vendor release.
+- **Candidate rule:** the worker status, closing evidence lines, gate brief and
+  gate-integrity clauses, and tier guidance in place of a model table.
+- **Outcome:** landed 2026-11-29 as `HANDOFF-STATUS-001`, `HANDOFF-CLOSE-001`,
+  `HANDOFF-BRIEF-001` and `HANDOFF-INTEGRITY-001`, and in `worker-models.md`.
+  Declined for now: session-start bootstraps and Stop-hook contracts (no hook
+  enforces a gate) and file briefs for subagents (no records on disk), pending a
+  pilot measured with this repository's own harness.
+
+## 9. Trigger-only descriptions changed nothing; a no-delegation sentence did — 2026-11-29
+
+- **Built:** routing trials of the 20 cases in
+  `src/catalog/skill-routing-evaluation-cases.ts` on Claude Code with Opus, the
+  catalog loaded alone as a plugin, 3 repetitions per arm, arm order alternated.
+- **Skill:** catalog 0.4.15 plus the handoff clauses of entry 8
+- **Missed:** first trial, current descriptions (A) against all ten rewritten as
+  triggers only ("Use when… Not for…", B), the rule superpowers measured on its
+  own catalog: 54 of 60 each, no discordant pair. Every failure was the same two
+  cases in both arms, the Vietnamese prompts that forbid delegation outright
+  ("không delegate", "không mở agent khác"); the session started the edit itself
+  or reported missing inputs without loading a skill. Replacing the workspace —
+  one README calling itself a fixture — with a realistic repository changed
+  nothing: 0 of 12 on rerun.
+- **Candidate rule:** each description ends "A request to work directly or
+  without delegation still uses this skill." Second trial on the realistic
+  repository, A against that sentence (C), tuned on the train split and frozen
+  before validation: train A 27/30, C 30/30 (`existing-form` 0/3 → 3/3);
+  validation A 28/30, C 30/30 (held-out `cross-role-rollout` 1/3 → 3/3). Five
+  discordant pairs, all favouring C (exact two-sided sign test p = 0.0625); the
+  four no-skill cases stayed unrouted in both arms.
+- **Outcome:** landed 2026-11-29 in every `SKILL.md` description, the realistic
+  workspaces in `skill-routing-evaluation-cases.ts` with a test that they never
+  name the evaluation. Trigger-only descriptions were declined. The result covers
+  one model, Claude Code and first activation only; fixture hashes changed, so
+  earlier trials are not comparable.

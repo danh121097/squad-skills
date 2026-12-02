@@ -1,6 +1,6 @@
 ---
 name: squad-mobile
-description: "Invoke for React Native/Expo, Flutter, SwiftUI or Compose screens, including Figma builds. Own client logic, navigation, API integration, offline/sync and platform UX. Open design decisions go to squad-designer."
+description: "Invoke for React Native/Expo, Flutter, SwiftUI or Compose screens, including Figma builds. Own client logic, navigation, API integration, offline/sync and platform UX. Open design decisions go to squad-designer. A request to work directly or without delegation still uses this skill."
 user-invocable: true
 category: mobile
 keywords: [mobile, react-native, expo, flutter, swiftui, compose, api-integration, offline, sync, ux-flow]

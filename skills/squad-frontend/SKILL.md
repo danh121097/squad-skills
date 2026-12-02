@@ -1,6 +1,6 @@
 ---
 name: squad-frontend
-description: "Invoke for web UI, browser games, client logic and API integration, including Figma builds. Preserve the repository’s framework and design material. Open design decisions go to squad-designer; server logic goes to squad-backend."
+description: "Invoke for web UI, browser games, client logic and API integration, including Figma builds. Preserve the repository’s framework and design material. Open design decisions go to squad-designer; server logic goes to squad-backend. A request to work directly or without delegation still uses this skill."
 user-invocable: true
 category: frontend
 keywords: [frontend, react, nextjs, vue, nuxt, tanstack, tailwind, shadcn, reka, motion, gsap, threejs, phaser, pixijs, rive, webgl, browser-game, api-integration, ux-flow]

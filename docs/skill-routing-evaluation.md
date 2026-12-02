@@ -28,6 +28,11 @@ first substantive answer/edit without one. For a trivial task, allow the request
 answer or edit. Retain the whole skill-read trace. The worker receives only its
 prompt, workspace and discovery metadata, never a rubric or the split label.
 
+Every case except `typo` runs in the same small repository (`src/`, `server/`,
+`mobile/`, CI) whose files never name the evaluation, a role or a route; before
+2026-11-29 the workspace was one README calling itself a fixture. The change
+altered every fixture hash, so earlier trials are not comparable.
+
 Tune descriptions using train cases. Freeze the candidate before running the
 validation cases; changing a description afterward requires a new held-out set.
 `split` stays in packet metadata and summary output and participates in fixture

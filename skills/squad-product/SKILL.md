@@ -1,6 +1,6 @@
 ---
 name: squad-product
-description: "Invoke for an idea without checkable criteria or an empty repo needing framing. Define acceptance, non-goals, scope and phases; write plans only when asked. Never implement. Framed work goes to squads-team or its owning role."
+description: "Invoke for an idea without checkable criteria or an empty repo needing framing. Define acceptance, non-goals, scope and phases; write plans only when asked. Never implement. Framed work goes to squads-team or its owning role. A request to work directly or without delegation still uses this skill."
 user-invocable: true
 category: product
 keywords: [product, framing, planning, requirements, acceptance-criteria, scope, non-goals, phases, discovery]

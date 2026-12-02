@@ -1,6 +1,6 @@
 ---
 name: squads-team
-description: "Invoke for work spanning roles or independent workstreams. Coordinate ownership, dependencies, workers, QA, review and integration. Single-role work selects its owner; bugs go to squad-fix; unframed ideas go to squad-product."
+description: "Invoke for work spanning roles or independent workstreams. Coordinate ownership, dependencies, workers, QA, review and integration. Single-role work selects its owner; bugs go to squad-fix; unframed ideas go to squad-product. A request to work directly or without delegation still uses this skill."
 user-invocable: true
 category: dev-tools
 keywords: [squad, team, orchestration, agents, parallel, pipeline, qa-gate, code-review, worktree]

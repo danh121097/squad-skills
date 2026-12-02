@@ -82,18 +82,22 @@
 // worker models traded the fixed model table for tier guidance. Each is a
 // handoff clause both ends must state, so it sits in the entrypoint. Code review
 // and fix stayed under their previous figures and keep them.
+// Each description then gained the 12-word no-delegation sentence, measured in a
+// routing trial before it shipped (docs/skill-observations.md entry 9); the eight
+// roles it pushed past their figures were re-recorded, and code review moved off
+// its older figure for the first time.
 // Coordinator persistence and dispatch must also be reachable from a role-only load.
 // The 142-word shared boundary cannot be routed solely through orchestrator references;
 // these measured medians spend that reachability budget.
 export const skillPayloadCeilings: Readonly<Record<string, number>> = {
-  'squad-backend': 2289, // was 2235: worker status and closing evidence lines
-  'squad-code-review': 2377, // was 2235: role-only coordinator boundary
-  'squad-designer': 2526, // was 2464: worker status and closing evidence lines
-  'squad-devops': 2231, // was 2187: worker status and closing evidence lines
+  'squad-backend': 2301, // was 2235: worker status and closing evidence lines
+  'squad-code-review': 2379, // was 2377: no-delegation description sentence
+  'squad-designer': 2538, // was 2464: worker status and closing evidence lines
+  'squad-devops': 2243, // was 2187: worker status and closing evidence lines
   'squad-fix': 4671, // was 4631: Claude session model/effort pre-edit verification
-  'squad-frontend': 2192, // was 2139: worker status and closing evidence lines
-  'squad-mobile': 2092, // was 2048: worker status and closing evidence lines
+  'squad-frontend': 2204, // was 2139: worker status and closing evidence lines
+  'squad-mobile': 2104, // was 2048: worker status and closing evidence lines
   'squad-product': 2472, // was 2359: role-only coordinator boundary
-  'squad-qa': 2525, // was 2513: closing lines, brief and gate-integrity rules
-  'squads-team': 4192, // was 4086: worker status, closing lines, brief rule, model tiers
+  'squad-qa': 2537, // was 2513: closing lines, brief and gate-integrity rules
+  'squads-team': 4204, // was 4086: worker status, closing lines, brief rule, model tiers
 };

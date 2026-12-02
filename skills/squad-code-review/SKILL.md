@@ -1,6 +1,6 @@
 ---
 name: squad-code-review
-description: "Invoke to review a diff, PR or commit, or as the implementation-quality gate alongside QA. Verify correctness, security and maintainability; return APPROVE, CHANGES_REQUESTED or NEEDS_EVIDENCE. Never implement fixes."
+description: "Invoke to review a diff, PR or commit, or as the implementation-quality gate alongside QA. Verify correctness, security and maintainability; return APPROVE, CHANGES_REQUESTED or NEEDS_EVIDENCE. Never implement fixes. A request to work directly or without delegation still uses this skill."
 user-invocable: true
 category: utilities
 keywords: [code-review, security, owasp, correctness, performance, contracts, maintainability, final-gate]
