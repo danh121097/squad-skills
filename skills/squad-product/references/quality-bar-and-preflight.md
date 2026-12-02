@@ -26,7 +26,7 @@ pass holds with no other skill installed.
 - Settled stack, architecture, data-model and UI/UX choices are recorded as given. Each remaining choice
   the plan depends on names the role that will decide it.
 - Every assumption is labeled, in a list the user can correct in one pass, and each open fork carries a
-  default.
+  default. No fork was asked before the forks it depends on were settled, and none is left open without its default.
 
 ### Phases
 

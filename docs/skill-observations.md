@@ -169,3 +169,19 @@ maintainer records confirmed ones here, newest at the bottom.
   name the evaluation. Trigger-only descriptions were declined. The result covers
   one model, Claude Code and first activation only; fixture hashes changed, so
   earlier trials are not comparable.
+
+## 10. Framing asked every fork in one round — 2026-12-02
+
+- **Built:** none — second comparative read of `github.com/mattpocock/skills`, its
+  `grilling` skill.
+- **Skill:** `squad-product` in catalog 0.4.15
+- **Missed:** `requirements-and-unknowns.md` batched every fork into one round, so
+  a fork that depended on another open fork was asked on a guess or left out.
+- **Candidate rule:** ask in rounds over the tree of forks — each round asks the
+  forks whose prerequisites are settled, a yes accepts the default, and a fact
+  still being looked up blocks only the forks that depend on it.
+- **Outcome:** landed 2026-12-02 in `requirements-and-unknowns.md` and the
+  product quality bar, inside the existing payload ceiling. Unmeasured: no trial
+  compares one round with rounds. A user-invoked grill-only mode, the glossary
+  and ADR writing of `domain-modeling`, and plain-text questions in place of a
+  structured question tool were not taken.

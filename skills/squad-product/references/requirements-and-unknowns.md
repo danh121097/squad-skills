@@ -13,14 +13,20 @@ could invalidate the plan.
 The test: would the two answers produce different phases, a different owner, or a different first slice? If
 not, it is an assumption.
 
-## Ask once, ask concretely
+## Ask in rounds, ask concretely
 
-Batch the forks into one round. Give each two to four named options, state under each what it changes
-about the work, and mark the recommended one as the default, so the user can accept rather than compose:
-"Multi-tenant from day one, or single-tenant now and migrate later? Default: single-tenant, because it
-removes a phase and keeps the migration contained."
+Forks form a tree: settling one opens the forks that depend on it. Each round asks every fork whose
+prerequisites are settled; a fork whose answer depends on another still open waits for a later round
+instead of being asked on a guess. After each answer, ask the forks it unblocked. Framing is done when no
+fork is open, or the user accepts the remaining defaults, and the user confirms the restated outcome.
 
-Ask only for what the repository cannot answer; the stack, routes, test setup and conventions are in it.
+Give each fork two to four named options, state under each what it changes about the work, and mark the
+recommended one as the default, worded so a plain "yes" accepts it: "Single-tenant now, migrating later
+if needed? Default: yes, because it removes a phase and keeps the migration contained."
+
+Facts are this role's to find, decisions are the user's. Ask only for what the repository cannot answer;
+the stack, routes, test setup and conventions are in it. While a fact is still being looked up, ask the
+forks that do not depend on it.
 
 When the session cannot ask, return the fork upward as an open decision in that shape, with the
 recommended option marked as the labeled default, and name the phase that cannot start until the user has
